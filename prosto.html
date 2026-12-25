@@ -54,7 +54,7 @@
     @media (prefers-reduced-motion: reduce) { .cloud span { transition: none; } }
   </style>
 </head>
-<body>
+<body><aside role="status" style="padding:12px 20px;background:#fff3cd;color:#493600;text-align:center;line-height:1.5">Приём новых платежей временно приостановлен. <a href="#payment-details" style="color:#493600;text-decoration:underline">Тарифы, условия и поддержка</a>.</aside>
   <div class="wrap">
     <div class="back"><a href="index.html">&larr; назад</a></div>
     <h1>Скачун</h1>
@@ -76,7 +76,7 @@
           <input id="email" type="email" placeholder="Твоя почта: туда придёт чек и код" autocomplete="email" spellcheck="false">
           <label class="consent"><input type="checkbox" id="consent"> <span>Согласен на передачу почты в ЮKassa для чека и получение кода; принимаю <a href="privacy.html" target="_blank">политику конфиденциальности</a> и <a href="offer.html" target="_blank">оферту</a></span></label>
           <div class="msg" id="buyMsg" role="alert"></div>
-          <a class="btn buybtn" id="buy" href="#">Купить лицензию на месяц: <span id="price">599</span>&nbsp;₽</a>
+          <a class="btn buybtn" id="buy" href="#">Купить лицензию на месяц: <span id="price">699</span>&nbsp;₽</a>
         </div>
       </li>
     </ol>
@@ -86,55 +86,6 @@
   </div>
 
   <script src="config.js?v=release215-152"></script>
-  <script>
-    (function () {
-      var c = window.MY_APP || {};
-      var dl = document.getElementById('dl');
-      if (c.downloadSkachun) { dl.href = c.downloadSkachun; dl.textContent = 'Скачать для Windows'; dl.className = 'btn'; }
-      var mail = document.getElementById('mail');
-      if (c.supportEmail) { mail.href = 'mailto:' + c.supportEmail; }
-      var price = (c.prices && c.prices.month) || 599;
-      document.getElementById('price').textContent = price;
-      var emailEl = document.getElementById('email'), consent = document.getElementById('consent'), msg = document.getElementById('buyMsg'), buy = document.getElementById('buy');
-      function say(t, err) { msg.textContent = t; msg.className = 'msg' + (err ? ' error' : ''); }
-      emailEl.addEventListener('input', function () { emailEl.classList.remove('bad'); say('', false); });
-      consent.addEventListener('change', function () { consent.parentNode.classList.remove('bad'); say('', false); });
-      buy.addEventListener('click', function (e) {
-        e.preventDefault();
-        if (buy.classList.contains('loading')) return;
-        var email = emailEl.value.trim();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { emailEl.classList.add('bad'); emailEl.focus(); say('Напиши почту: на неё придёт чек и код лицензии', true); return; }
-        if (!consent.checked) { consent.parentNode.classList.add('bad'); say('Поставь галочку «Согласен»', true); return; }
-        var label = buy.innerHTML;
-        buy.classList.add('loading'); buy.textContent = 'Открываю оплату…'; say('Создаю платёж, сейчас откроется страница оплаты…', false);
-        function stop(t) { buy.classList.remove('loading'); buy.innerHTML = label; say(t, true); }
-        fetch(c.payUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'create', plan: 'month', email: email }) })
-          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
-          .then(function (res) {
-            if (res.ok && res.data.confirmation_url) {
-              try { localStorage.setItem('my_app_last_payment', res.data.id); } catch (x) {}
-              window.location.href = res.data.confirmation_url; return;
-            }
-            var err = (res.data && res.data.error) || '';
-            stop(err === 'bad_email' ? 'Проверь адрес почты.' : err === 'payments_not_configured' ? 'Оплата пока не подключена. Напиши в поддержку.' : 'Не получилось создать платёж. Попробуй позже.');
-          })
-          .catch(function () { stop('Нет связи с сервером. Проверь интернет.'); });
-      });
-      window.addEventListener('pageshow', function () { buy.classList.remove('loading'); });
-      var tips = [
-        'Установить можно только приложения, которые вы раньше скачивали под своим Apple ID.',
-        'Не скачивали нужное приложение? Попросите учётную запись друга.',
-        'Самая безопасная установка: через ваш компьютер под вашим Apple ID.',
-        'Даже пятилетний ребёнок справится.',
-        'Первое приложение ставится бесплатно.'
-      ];
-      var el = document.getElementById('tip'), i = 1;
-      el.textContent = tips[0];
-      setInterval(function () {
-        el.className = 'off';
-        setTimeout(function () { el.textContent = tips[i]; el.className = ''; i = (i + 1) % tips.length; }, 350);
-      }, 5500);
-    })();
-  </script>
-</body>
+  <script src="checkout-lite-20261225.js"></script>
+<section id="payment-details" aria-labelledby="payment-details-title" style="max-width:960px;margin:24px auto;padding:20px;border:1px solid #bbb;border-radius:12px;background:#fff;color:#17202a;line-height:1.6;text-align:left"><h2 id="payment-details-title">За что принимается оплата</h2><p>Лицензия программ для компьютера «Скачун» (ранее My_App) и «Скачун Lite»: <strong>699 ₽ за 31 день, 2870 ₽ за 183 дня, 5030 ₽ за 366 дней</strong>. Один код на одно устройство, без оплаты за каждое приложение в течение срока лицензии. Разовый платёж, без автоматического продления. В чеке может использоваться название My_App. <a href="pro.html#pricing">Тарифы и оформление лицензии</a>.</p><p>Отдельная мобильная услуга подготовки IPA: первое приложение бесплатно один раз на Apple ID; 1–4 платных приложения в одной корзине — по 169 ₽; от 5 платных — по 99 ₽ за каждое. Это плата за подготовку файла и выдачу ссылки для установки, а не покупка самого приложения. Лицензия для компьютера эту услугу не включает. <a href="https://skachun.ru/mobile/terms">Условия мобильной услуги и возврата</a>.</p><p>Заказ оформляется на сайте: покупатель выбирает тариф или состав корзины и видит сумму до оплаты. Для оплаты открывается защищённая форма ЮKassa; после подтверждения покупатель получает код лицензии на сайте либо ссылки на подготовленные файлы. Данные банковской карты сайт не получает. НДС не облагается. Условия возврата лицензии — <a href="offer.html">в оферте</a>; мобильной услуги — по ссылке выше.</p><p><strong>Приём новых платежей временно приостановлен.</strong> Восстанавливаем подключение ЮKassa. По ранее оплаченным заказам и вопросам возврата: <a href="mailto:my_app@internet.ru">my_app@internet.ru</a>.</p><p>Продавец и исполнитель: ИП Злобина Татьяна Евгеньевна · ИНН 860414423064 · ОГРНИП 325861700014187.</p></section></body>
 </html>
